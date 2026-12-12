@@ -59,16 +59,6 @@ for goos in "${goos_array[@]}"; do
   fi
 done
 
-# Only upgrade the full module graph (including test dependencies of dependencies) when
-# a direct bump is already happening, so indirect-only updates don't produce extra commits.
-if ! git diff --quiet -- go.mod; then
-  for goos in "${goos_array[@]}"; do
-    GOOS="${goos}" go get -u -t all
-    # Restore the target Go version separately so Go can downgrade incompatible dependencies.
-    GOOS="${goos}" go get "go@${DESIRED_GO_MAJOR_MINOR}" "toolchain@go${DESIRED_GO_MAJOR_MINOR}"
-  done
-fi
-
 go mod tidy
 
 UPDATED_GO_MOD_MAJOR_MINOR=$(sed -nE 's/^go ([0-9]+\.[0-9]+).*/\1/p' go.mod)
